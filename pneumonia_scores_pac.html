@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora para estratificar gravidade clínica de Pneumonia Adquirida Na Comunidade</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    h2 {
+      margin-top: 0;
+    }
+    .subtitulo {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 20px;
+    }
+    .flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 16px;
+      flex: 1 1 280px;
+      min-width: 280px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      background: #fff;
+    }
+    .card-full {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      background: #fafafa;
+    }
+    .campo {
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+    .grupo-checkbox {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    .grupo-checkbox label {
+      font-weight: normal;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: none;
+      margin-top: 6px;
+    }
+    #resultadoCurb,
+    #resultadoPsi {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .baixo {
+      background: #e8f5e9;
+    }
+    .intermediario {
+      background: #fff8e1;
+    }
+    .alto {
+      background: #ffebee;
+    }
+    small {
+      color: #555;
+      font-size: 0.75rem;
+    }
+    ul {
+      margin-top: 4px;
+      margin-bottom: 8px;
+      padding-left: 18px;
+    }
+    @media (max-width: 768px) {
+      .flex {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Calculadora para estratificar gravidade clínica de Pneumonia Adquirida Na Comunidade</h1>
+  <p class="subtitulo">
+    CURB-65 e PSI/PORT – uso educacional. Não substitui julgamento clínico nem protocolos institucionais.
+  </p>
+
+  <div class="flex">
+    <!-- ========================= CURB-65 ========================= -->
+    <div class="card">
+      <h2>CURB-65</h2>
+      <p><small>
+        C = Confusão, U = Ureia/BUN, R = FR, B = Pressão arterial, 65 = idade ≥ 65 anos.
+      </small></p>
+
+      <div class="campo">
+        <label for="idadeCurb">Idade (anos)</label>
+        <input type="number" id="idadeCurb" min="0" placeholder="Ex.: 72">
+      </div>
+
+      <div class="campo">
+        <label for="frCurb">Frequência respiratória (irpm)</label>
+        <input type="number" id="frCurb" min="0" placeholder="Ex.: 32">
+      </div>
+
+      <div class="campo">
+        <label for="pasCurb">Pressão arterial sistólica (mmHg)</label>
+        <input type="number" id="pasCurb" min="0" placeholder="Ex.: 85">
+      </div>
+
+      <div class="campo">
+        <label for="padCurb">Pressão arterial diastólica (mmHg)</label>
+        <input type="number" id="padCurb" min="0" placeholder="Ex.: 55">
+      </div>
+
+      <div class="campo">
+        <label>Critérios clínicos</label>
+        <div class="grupo-checkbox">
+          <label><input type="checkbox" id="confusaoCurb"> Confusão nova / rebaixamento de consciência</label>
+          <label><input type="checkbox" id="ureiaCurb"> Ureia/BUN elevado*</label>
+        </div>
+        <small>*Ex.: ureia &gt; 50 mg/dL ou BUN &gt; 20 mg/dL.</small>
+      </div>
+
+      <button type="button" onclick="calcularCURB()">Calcular CURB-65</button>
+      <div id="resultadoCurb"></div>
+    </div>
+
+    <!-- ========================= PSI / PORT ========================= -->
+    <div class="card">
+      <h2>PSI / PORT</h2>
+      <p><small>
+        Pneumonia Severity Index (PORT) – versão resumida da pontuação por variáveis.
+      </small></p>
+
+      <div class="campo">
+        <label for="sexoPsi">Sexo</label>
+        <select id="sexoPsi">
+          <option value="">Selecione...</option>
+          <option value="M">Masculino</option>
+          <option value="F">Feminino</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="idadePsi">Idade (anos)</label>
+        <input type="number" id="idadePsi" min="0" placeholder="Ex.: 68">
+      </div>
+
+      <div class="campo">
+        <label>Comorbidades / histórico</label>
+        <div class="grupo-checkbox">
+          <label><input type="checkbox" id="nursingPsi"> Residente em instituição (ILPI / asilo)</label>
+          <label><input type="checkbox" id="neoPsi"> Neoplasia ativa</label>
+          <label><input type="checkbox" id="hepPsi"> Doença hepática crônica</label>
+          <label><input type="checkbox" id="chfPsi"> Insuficiência cardíaca</label>
+          <label><input type="checkbox" id="cerebroPsi"> Doença cerebrovascular</label>
+          <label><input type="checkbox" id="renalPsi"> Doença renal</label>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label>Exame físico</label>
+        <div class="campo">
+          <label for="frPsi">Frequência respiratória (irpm)</label>
+          <input type="number" id="frPsi" min="0" placeholder="Ex.: 32">
+        </div>
+        <div class="campo">
+          <label for="pasPsi">Pressão sistólica (mmHg)</label>
+          <input type="number" id="pasPsi" min="0" placeholder="Ex.: 85">
+        </div>
+        <div class="campo">
+          <label for="tempPsi">Temperatura (°C)</label>
+          <input type="number" id="tempPsi" step="0.1" placeholder="Ex.: 38.5">
+        </div>
+        <div class="campo">
+          <label for="fcPsi">Frequência cardíaca (bpm)</label>
+          <input type="number" id="fcPsi" min="0" placeholder="Ex.: 120">
+        </div>
+        <div class="grupo-checkbox">
+          <label><input type="checkbox" id="confusaoPsi"> Alteração de nível de consciência</label>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label>Exames laboratoriais / gasometria</label>
+        <div class="campo">
+          <label for="phPsi">pH arterial</label>
+          <input type="number" id="phPsi" step="0.01" placeholder="Ex.: 7.30">
+        </div>
+        <div class="campo">
+          <label for="bunPsi">Ureia (BUN) (mg/dL)</label>
+          <input type="number" id="bunPsi" step="0.1" placeholder="Ex.: 35">
+        </div>
+        <div class="campo">
+          <label for="naPsi">Sódio (mmol/L)</label>
+          <input type="number" id="naPsi" step="0.1" placeholder="Ex.: 128">
+        </div>
+        <div class="campo">
+          <label for="glicPsi">Glicose (mg/dL)</label>
+          <input type="number" id="glicPsi" step="0.1" placeholder="Ex.: 260">
+        </div>
+        <div class="campo">
+          <label for="htoPsi">Hematócrito (%)</label>
+          <input type="number" id="htoPsi" step="0.1" placeholder="Ex.: 28">
+        </div>
+        <div class="campo">
+          <label for="pao2Psi">PaO₂ (mmHg)</label>
+          <input type="number" id="pao2Psi" step="0.1" placeholder="Ex.: 55">
+        </div>
+        <div class="grupo-checkbox">
+          <label><input type="checkbox" id="pleuralPsi"> Derrame pleural na radiografia</label>
+        </div>
+      </div>
+
+      <button type="button" onclick="calcularPSI()">Calcular PSI/PORT</button>
+      <div id="resultadoPsi"></div>
+    </div>
+  </div>
+
+  <div class="card-full">
+    <h2>Interpretação clínica e indicação de UTI</h2>
+
+    <h3>CURB-65</h3>
+    <ul>
+      <li><strong>0–1 ponto</strong>: baixo risco. Na ausência de outros critérios de gravidade, o paciente geralmente é candidato a tratamento ambulatorial, com orientação e reavaliação precoce.</li>
+      <li><strong>2 pontos</strong>: risco intermediário. Avaliar internação em enfermaria ou observação de curta permanência, considerando contexto clínico, comorbidades e suporte domiciliar.</li>
+      <li><strong>≥ 3 pontos</strong>: alto risco. Em geral, recomenda-se internação hospitalar. Avaliar necessidade de UTI especialmente se houver instabilidade hemodinâmica, hipoxemia importante, necessidade de vasopressores ou suporte ventilatório.</li>
+    </ul>
+
+    <h3>PSI / PORT</h3>
+    <ul>
+      <li><strong>Classes I–II (≈ PSI ≤ 70 pontos)</strong>: baixo risco de mortalidade. Em adultos imunocompetentes, frequentemente candidatos a manejo ambulatorial, se não houver limitações sociais ou outras condições de risco.</li>
+      <li><strong>Classe III (≈ 71–90 pontos)</strong>: risco intermediário. Pode ser manejado com observação em unidade de curta permanência ou internação de baixa complexidade, conforme estabilidade clínica.</li>
+      <li><strong>Classes IV–V (≈ PSI &gt; 90 pontos)</strong>: alto risco. Em geral, recomendam internação hospitalar. Considerar UTI quando houver choque séptico, necessidade de ventilação mecânica invasiva ou não invasiva, hipoxemia grave, disfunção orgânica associada ou deterioração clínica rápida.</li>
+    </ul>
+
+    <p><small>
+      Os escores auxiliam na estratificação de risco e na decisão sobre local de tratamento (domicílio, enfermaria, UTI), mas não substituem avaliação global do paciente, critérios formais de sepsis/choque séptico, nem diretrizes institucionais. Utilize sempre em conjunto com exame clínico, exames complementares e discussão multidisciplinar quando necessário.
+    </small></p>
+  </div>
+
+  <script>
+    // ========================= CURB-65 =========================
+    function calcularCURB() {
+      const idade = Number(document.getElementById("idadeCurb").value);
+      const fr = Number(document.getElementById("frCurb").value);
+      const pas = Number(document.getElementById("pasCurb").value);
+      const pad = Number(document.getElementById("padCurb").value);
+      const confusao = document.getElementById("confusaoCurb").checked;
+      const ureiaElevada = document.getElementById("ureiaCurb").checked;
+
+      if (!idade && idade !== 0) { alert("Preencha a idade."); return; }
+      if (!fr && fr !== 0) { alert("Preencha a frequência respiratória."); return; }
+      if (!pas && pas !== 0) { alert("Preencha a pressão sistólica."); return; }
+      if (!pad && pad !== 0) { alert("Preencha a pressão diastólica."); return; }
+
+      let score = 0;
+
+      if (confusao) score++;
+      if (ureiaElevada) score++;
+      if (fr >= 30) score++;
+      if (pas < 90 || pad <= 60) score++;
+      if (idade >= 65) score++;
+
+      let classeCss = "";
+      let risco = "";
+      let conduta = "";
+
+      if (score === 0 || score === 1) {
+        classeCss = "baixo";
+        risco = "Baixo risco (CURB-65 " + score + ")";
+        conduta = "Tratamento ambulatorial geralmente adequado, se não houver outros critérios de gravidade ou limitações sociais.";
+      } else if (score === 2) {
+        classeCss = "intermediario";
+        risco = "Risco intermediário (CURB-65 2)";
+        conduta = "Considerar internação de curta permanência ou acompanhamento ambulatorial muito próximo, conforme contexto clínico e social.";
+      } else {
+        classeCss = "alto";
+        risco = "Alto risco (CURB-65 " + score + ")";
+        conduta = "Recomenda-se internação hospitalar; se CURB-65 ≥ 3, considerar necessidade de UTI ou monitorização intensiva, especialmente na presença de instabilidade hemodinâmica ou respiratória.";
+      }
+
+      const div = document.getElementById("resultadoCurb");
+      div.className = classeCss;
+      div.innerHTML = `
+        <strong>CURB-65: ${score} ponto(s)</strong><br>
+        <strong>${risco}</strong><br><br>
+        ${conduta}
+      `;
+    }
+
+    // ========================= PSI / PORT =========================
+    function calcularPSI() {
+      const sexo = document.getElementById("sexoPsi").value;
+      const idade = Number(document.getElementById("idadePsi").value);
+
+      if (!sexo) { alert("Selecione o sexo."); return; }
+      if (!idade && idade !== 0) { alert("Preencha a idade."); return; }
+
+      // Comorbidades
+      const nursing = document.getElementById("nursingPsi").checked;
+      const neo = document.getElementById("neoPsi").checked;
+      const hep = document.getElementById("hepPsi").checked;
+      const chf = document.getElementById("chfPsi").checked;
+      const cerebro = document.getElementById("cerebroPsi").checked;
+      const renal = document.getElementById("renalPsi").checked;
+
+      // Exame físico
+      const fr = Number(document.getElementById("frPsi").value);
+      const pas = Number(document.getElementById("pasPsi").value);
+      const temp = Number(document.getElementById("tempPsi").value);
+      const fc = Number(document.getElementById("fcPsi").value);
+      const confusao = document.getElementById("confusaoPsi").checked;
+
+      // Labs
+      const ph = parseFloat(document.getElementById("phPsi").value);
+      const bun = parseFloat(document.getElementById("bunPsi").value);
+      const na = parseFloat(document.getElementById("naPsi").value);
+      const glic = parseFloat(document.getElementById("glicPsi").value);
+      const hto = parseFloat(document.getElementById("htoPsi").value);
+      const pao2 = parseFloat(document.getElementById("pao2Psi").value);
+      const pleural = document.getElementById("pleuralPsi").checked;
+
+      // Step 1 – avaliação para Classe I (critério simplificado)
+      const temComorbidade =
+        neo || hep || chf || cerebro || renal;
+      const achadoFisicoAltoRisco =
+        (!isNaN(fr) && fr >= 30) ||
+        (!isNaN(pas) && pas < 90) ||
+        (!isNaN(temp) && (temp < 35 || temp >= 40)) ||
+        (!isNaN(fc) && fc >= 125) ||
+        confusao;
+
+      let classe = "";
+      let score = 0;
+
+      if (idade <= 50 && !temComorbidade && !achadoFisicoAltoRisco) {
+        classe = "I";
+        score = (sexo === "M") ? idade : Math.max(0, idade - 10);
+      } else {
+        // Step 2 – pontuação do PSI
+        score = (sexo === "M") ? idade : Math.max(0, idade - 10);
+
+        if (nursing) score += 10;
+
+        if (neo) score += 30;
+        if (hep) score += 20;
+        if (chf) score += 10;
+        if (cerebro) score += 10;
+        if (renal) score += 10;
+
+        if (confusao) score += 20;
+        if (!isNaN(fr) && fr >= 30) score += 20;
+        if (!isNaN(pas) && pas < 90) score += 20;
+        if (!isNaN(temp) && (temp < 35 || temp >= 40)) score += 15;
+        if (!isNaN(fc) && fc >= 125) score += 10;
+
+        if (!isNaN(ph) && ph < 7.35) score += 30;
+        if (!isNaN(bun) && bun >= 30) score += 20;
+        if (!isNaN(na) && na < 130) score += 20;
+        if (!isNaN(glic) && glic >= 250) score += 10;
+        if (!isNaN(hto) && hto < 30) score += 10;
+        if (!isNaN(pao2) && pao2 < 60) score += 10;
+        if (pleural) score += 10;
+
+        if (score <= 70) {
+          classe = "II";
+        } else if (score <= 90) {
+          classe = "III";
+        } else if (score <= 130) {
+          classe = "IV";
+        } else {
+          classe = "V";
+        }
+      }
+
+      // Interpretação em faixas
+      let classeCss = "";
+      let risco = "";
+      let conduta = "";
+
+      if (classe === "I" || classe === "II") {
+        classeCss = "baixo";
+        risco = `Classe de risco ${classe} (PSI ≤ 70 pontos)`;
+        conduta = "Baixo risco de mortalidade em 30 dias. Em geral, candidato a tratamento ambulatorial, se não houver critérios sociais ou outros fatores que indiquem internação.";
+      } else if (classe === "III") {
+        classeCss = "intermediario";
+        risco = "Classe de risco III (≈ 71–90 pontos)";
+        conduta = "Risco intermediário. Pode ser manejado com observação de curta permanência ou internação em enfermaria, conforme estabilidade clínica e recursos locais.";
+      } else if (classe === "IV") {
+        classeCss = "alto";
+        risco = "Classe de risco IV (≈ 91–130 pontos)";
+        conduta = "Alto risco. Recomenda-se internação hospitalar (enfermaria ou unidade de maior monitorização), com avaliação seriada e vigilância de complicações. Considerar UTI em presença de instabilidade hemodinâmica ou respiratória significativa.";
+      } else { // V
+        classeCss = "alto";
+        risco = "Classe de risco V (> 130 pontos)";
+        conduta = "Muito alto risco. Internação é mandatória, com forte recomendação de manejo em UTI ou área de alta complexidade, especialmente se houver choque séptico, hipoxemia grave ou necessidade de suporte avançado.";
+      }
+
+      const div = document.getElementById("resultadoPsi");
+      div.className = classeCss;
+      div.innerHTML = `
+        <strong>PSI/PORT: ${score} ponto(s)</strong><br>
+        <strong>${risco}</strong><br><br>
+        ${conduta}
+      `;
+    }
+  </script>
+
+</body>
+</html>
